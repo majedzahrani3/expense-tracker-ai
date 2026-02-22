@@ -31,6 +31,9 @@ export function RecentExpenses({ expenses }: RecentExpensesProps) {
           <Link href="/add" className="mt-2 text-sm text-indigo-600 hover:underline">
             Add your first expense
           </Link>
+          <Link href="/seed" className="mt-1 text-sm text-slate-400 hover:text-slate-600 hover:underline">
+            or load sample data
+          </Link>
         </div>
       ) : (
         <div className="space-y-3">

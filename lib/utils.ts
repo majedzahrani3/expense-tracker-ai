@@ -94,11 +94,11 @@ export function getMonthlySummaries(expenses: Expense[]): MonthlySummary[] {
   });
 
   return Object.entries(grouped)
+    .sort((a, b) => a[0].localeCompare(b[0]))
     .map(([month, total]) => ({
       month: format(parseISO(month + "-01"), "MMM yyyy"),
       total,
     }))
-    .sort((a, b) => a.month.localeCompare(b.month))
     .slice(-6);
 }
 
