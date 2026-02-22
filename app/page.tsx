@@ -6,7 +6,8 @@ import { SpendingChart } from "@/components/Dashboard/SpendingChart";
 import { CategoryBreakdown } from "@/components/Dashboard/CategoryBreakdown";
 import { RecentExpenses } from "@/components/Dashboard/RecentExpenses";
 import Link from "next/link";
-import { PlusCircle } from "lucide-react";
+import { PlusCircle, Download } from "lucide-react";
+import { exportToCSV } from "@/lib/utils";
 
 export default function DashboardPage() {
   const { expenses, isLoaded } = useExpenses();
@@ -29,13 +30,22 @@ export default function DashboardPage() {
             Welcome back! Here's your spending overview.
           </p>
         </div>
-        <Link
-          href="/add"
-          className="hidden sm:flex items-center gap-2 px-4 py-2 bg-indigo-600 text-white rounded-xl text-sm font-medium hover:bg-indigo-700 transition-colors shadow-sm"
-        >
-          <PlusCircle size={18} />
-          Add Expense
-        </Link>
+        <div className="hidden sm:flex items-center gap-2">
+          <button
+            onClick={() => exportToCSV(expenses)}
+            className="flex items-center gap-2 px-4 py-2 bg-white border border-slate-200 text-slate-700 rounded-xl text-sm font-medium hover:bg-slate-50 transition-colors shadow-sm"
+          >
+            <Download size={18} />
+            Export Data
+          </button>
+          <Link
+            href="/add"
+            className="flex items-center gap-2 px-4 py-2 bg-indigo-600 text-white rounded-xl text-sm font-medium hover:bg-indigo-700 transition-colors shadow-sm"
+          >
+            <PlusCircle size={18} />
+            Add Expense
+          </Link>
+        </div>
       </div>
 
       {/* Summary Cards */}
