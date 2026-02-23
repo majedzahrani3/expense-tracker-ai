@@ -1,15 +1,19 @@
 "use client";
 
+import { useState } from "react";
 import { useExpenses } from "@/hooks/useExpenses";
 import { FilterBar } from "@/components/Expenses/FilterBar";
 import { ExpenseList } from "@/components/Expenses/ExpenseList";
 import { Button } from "@/components/ui/Button";
-import { formatCurrency, getTotalAmount, exportToCSV } from "@/lib/utils";
-import { Download, PlusCircle } from "lucide-react";
+import { CloudExportModal } from "@/components/CloudExport/CloudExportModal";
+import { formatCurrency, getTotalAmount } from "@/lib/utils";
+import { Cloud, PlusCircle, Sparkles } from "lucide-react";
 import Link from "next/link";
 import toast from "react-hot-toast";
 
 export default function ExpensesPage() {
+  const [showExport, setShowExport] = useState(false);
+
   const {
     filteredExpenses,
     expenses,
@@ -20,15 +24,6 @@ export default function ExpensesPage() {
     updateFilter,
     resetFilters,
   } = useExpenses();
-
-  function handleExport() {
-    if (filteredExpenses.length === 0) {
-      toast.error("No expenses to export");
-      return;
-    }
-    exportToCSV(filteredExpenses);
-    toast.success(`Exported ${filteredExpenses.length} expenses`);
-  }
 
   function handleDelete(id: string) {
     deleteExpense(id);
@@ -59,10 +54,20 @@ export default function ExpensesPage() {
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <Button variant="secondary" size="sm" onClick={handleExport}>
-            <Download size={16} />
-            <span className="hidden sm:inline">Export CSV</span>
+          {/* Cloud Export button — the V3 entry point */}
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={() => setShowExport(true)}
+            className="relative overflow-hidden group border-indigo-200 hover:border-indigo-400 hover:bg-indigo-50"
+          >
+            {/* Subtle shimmer */}
+            <span className="absolute inset-0 bg-gradient-to-r from-transparent via-indigo-100/60 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 pointer-events-none" />
+            <Cloud size={16} className="text-indigo-500" />
+            <span className="hidden sm:inline text-indigo-600 font-medium">Export & Share</span>
+            <Sparkles size={12} className="text-indigo-400 hidden sm:inline" />
           </Button>
+
           <Link href="/add">
             <Button size="sm">
               <PlusCircle size={16} />
@@ -84,6 +89,13 @@ export default function ExpensesPage() {
         expenses={filteredExpenses}
         onUpdate={updateExpense}
         onDelete={handleDelete}
+      />
+
+      {/* Cloud Export Modal */}
+      <CloudExportModal
+        isOpen={showExport}
+        onClose={() => setShowExport(false)}
+        expenses={filteredExpenses}
       />
     </div>
   );
