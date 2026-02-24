@@ -1,10 +1,12 @@
 "use client";
 
+import { useState } from "react";
 import { useExpenses } from "@/hooks/useExpenses";
 import { FilterBar } from "@/components/Expenses/FilterBar";
 import { ExpenseList } from "@/components/Expenses/ExpenseList";
 import { Button } from "@/components/ui/Button";
-import { formatCurrency, getTotalAmount, exportToCSV } from "@/lib/utils";
+import { ExportModal } from "@/components/Export/ExportModal";
+import { formatCurrency, getTotalAmount } from "@/lib/utils";
 import { Download, PlusCircle } from "lucide-react";
 import Link from "next/link";
 import toast from "react-hot-toast";
@@ -21,14 +23,7 @@ export default function ExpensesPage() {
     resetFilters,
   } = useExpenses();
 
-  function handleExport() {
-    if (filteredExpenses.length === 0) {
-      toast.error("No expenses to export");
-      return;
-    }
-    exportToCSV(filteredExpenses);
-    toast.success(`Exported ${filteredExpenses.length} expenses`);
-  }
+  const [showExportModal, setShowExportModal] = useState(false);
 
   function handleDelete(id: string) {
     deleteExpense(id);
@@ -59,9 +54,9 @@ export default function ExpensesPage() {
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <Button variant="secondary" size="sm" onClick={handleExport}>
+          <Button variant="secondary" size="sm" onClick={() => setShowExportModal(true)}>
             <Download size={16} />
-            <span className="hidden sm:inline">Export CSV</span>
+            <span className="hidden sm:inline">Export</span>
           </Button>
           <Link href="/add">
             <Button size="sm">
@@ -84,6 +79,14 @@ export default function ExpensesPage() {
         expenses={filteredExpenses}
         onUpdate={updateExpense}
         onDelete={handleDelete}
+      />
+
+      {/* Export Modal */}
+      <ExportModal
+        isOpen={showExportModal}
+        onClose={() => setShowExportModal(false)}
+        filteredExpenses={filteredExpenses}
+        allExpenses={expenses}
       />
     </div>
   );
