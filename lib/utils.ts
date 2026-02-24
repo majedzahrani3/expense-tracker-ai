@@ -122,3 +122,81 @@ export function exportToCSV(expenses: Expense[]): void {
   document.body.removeChild(link);
   URL.revokeObjectURL(url);
 }
+
+export interface ExportOptions {
+  includeSummary: boolean;
+}
+
+function triggerDownload(content: string, filename: string, mimeType: string): void {
+  const blob = new Blob([content], { type: mimeType });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  URL.revokeObjectURL(url);
+}
+
+export function exportToEnhancedCSV(expenses: Expense[], options: ExportOptions): void {
+  const rows: string[] = [];
+  const today = format(new Date(), "yyyy-MM-dd");
+  const total = getTotalAmount(expenses);
+
+  if (options.includeSummary) {
+    rows.push("Expense Report");
+    rows.push(`Exported,${today}`);
+    rows.push(`Total Expenses,${expenses.length}`);
+    rows.push(`Total Amount (USD),${total.toFixed(2)}`);
+    rows.push("");
+    rows.push("Category Summary");
+    rows.push("Category,Count,Total (USD),Share (%)");
+    getCategorySummaries(expenses).forEach((s) => {
+      rows.push(`${s.category},${s.count},${s.total.toFixed(2)},${s.percentage.toFixed(1)}`);
+    });
+    rows.push("");
+    rows.push("Expense Details");
+  }
+
+  rows.push("Date,Category,Description,Amount (USD),ID,Created At");
+  expenses.forEach((e) => {
+    rows.push(
+      [
+        formatDate(e.date),
+        e.category,
+        `"${e.description.replace(/"/g, '""')}"`,
+        e.amount.toFixed(2),
+        e.id,
+        formatDate(e.createdAt),
+      ].join(",")
+    );
+  });
+
+  triggerDownload(rows.join("\n"), `expenses_${today}.csv`, "text/csv;charset=utf-8;");
+}
+
+export function exportToJSON(expenses: Expense[], options: ExportOptions): void {
+  const today = format(new Date(), "yyyy-MM-dd");
+  const total = getTotalAmount(expenses);
+
+  const data: Record<string, unknown> = {
+    exportedAt: new Date().toISOString(),
+    totalExpenses: expenses.length,
+    totalAmount: total,
+    expenses,
+  };
+
+  if (options.includeSummary) {
+    data.summary = {
+      byCategory: getCategorySummaries(expenses),
+      byMonth: getMonthlySummaries(expenses),
+    };
+  }
+
+  triggerDownload(
+    JSON.stringify(data, null, 2),
+    `expenses_${today}.json`,
+    "application/json;charset=utf-8;"
+  );
+}
