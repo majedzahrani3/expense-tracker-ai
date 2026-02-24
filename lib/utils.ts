@@ -1,4 +1,4 @@
-import { format, parseISO, startOfMonth, endOfMonth, isWithinInterval } from "date-fns";
+import { format, parseISO, startOfMonth, endOfMonth, isWithinInterval, subMonths } from "date-fns";
 import { Expense, MonthlySummary, CategorySummary, ExpenseFilters, Category } from "./types";
 
 export function formatCurrency(amount: number): string {
@@ -100,6 +100,56 @@ export function getMonthlySummaries(expenses: Expense[]): MonthlySummary[] {
     }))
     .sort((a, b) => a.month.localeCompare(b.month))
     .slice(-6);
+}
+
+export function getPreviousMonthExpenses(expenses: Expense[]): Expense[] {
+  const now = new Date();
+  const start = startOfMonth(subMonths(now, 1));
+  const end = endOfMonth(subMonths(now, 1));
+  return expenses.filter((e) => {
+    const date = parseISO(e.date);
+    return isWithinInterval(date, { start, end });
+  });
+}
+
+export function getTopExpenses(expenses: Expense[], limit = 10): Expense[] {
+  return [...expenses].sort((a, b) => b.amount - a.amount).slice(0, limit);
+}
+
+export function getMonthlyCategoryData(expenses: Expense[]): Record<string, string | number>[] {
+  const grouped: Record<string, Record<string, number>> = {};
+
+  expenses.forEach((e) => {
+    const monthKey = format(parseISO(e.date), "yyyy-MM");
+    if (!grouped[monthKey]) grouped[monthKey] = {};
+    grouped[monthKey][e.category] = (grouped[monthKey][e.category] || 0) + e.amount;
+  });
+
+  return Object.entries(grouped)
+    .sort(([a], [b]) => a.localeCompare(b))
+    .slice(-6)
+    .map(([monthKey, cats]) => ({
+      month: format(parseISO(monthKey + "-01"), "MMM yyyy"),
+      ...cats,
+    }));
+}
+
+export function getDayOfWeekSpending(expenses: Expense[]): { day: string; total: number; count: number }[] {
+  const days = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+  const grouped: Record<number, { total: number; count: number }> = {};
+
+  expenses.forEach((e) => {
+    const dayIndex = parseISO(e.date).getDay();
+    if (!grouped[dayIndex]) grouped[dayIndex] = { total: 0, count: 0 };
+    grouped[dayIndex].total += e.amount;
+    grouped[dayIndex].count += 1;
+  });
+
+  return days.map((day, i) => ({
+    day,
+    total: grouped[i]?.total || 0,
+    count: grouped[i]?.count || 0,
+  }));
 }
 
 export function exportToCSV(expenses: Expense[]): void {

@@ -2,12 +2,13 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LayoutDashboard, Receipt, PlusCircle, Menu, X } from "lucide-react";
+import { LayoutDashboard, Receipt, PlusCircle, Menu, X, BarChart2 } from "lucide-react";
 import { useState } from "react";
 import { cn } from "@/lib/cn";
 
 const navItems = [
   { href: "/", label: "Dashboard", icon: LayoutDashboard },
+  { href: "/analytics", label: "Analytics", icon: BarChart2 },
   { href: "/expenses", label: "Expenses", icon: Receipt },
 ];
 
